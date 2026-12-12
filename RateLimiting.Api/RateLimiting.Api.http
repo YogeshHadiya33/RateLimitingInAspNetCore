@@ -1,0 +1,40 @@
+@baseUrl = http://localhost:5135
+
+### 1. Product Listing (Fixed Window: 10 requests / 30s)
+GET {{baseUrl}}/api/products
+Accept: application/json
+
+### 2. Product Search (Sliding Window: 6 requests / 30s across 3 segments)
+GET {{baseUrl}}/api/products/search?q=keyboard
+Accept: application/json
+
+### 3. Login (Token Bucket: 3 burst tokens, +1 token every 20s)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "Password123!"
+}
+
+### 4. Inventory Report (Concurrency: 2 active, 2 queued)
+GET {{baseUrl}}/api/reports/inventory
+Accept: application/json
+
+### 5. Public Feed (Partitioned by IP: 5 requests / 20s per IP)
+GET {{baseUrl}}/api/products/public-feed
+Accept: application/json
+
+### 6. Personalized Feed - Anonymous (IP fallback: 3 requests / 20s)
+GET {{baseUrl}}/api/products/personalized
+Accept: application/json
+
+### 7. Personalized Feed - Authenticated (User partition: 10 requests / 20s)
+# Replace <jwt-token> with the token returned by POST /api/auth/login
+GET {{baseUrl}}/api/products/personalized
+Authorization: Bearer <jwt-token>
+Accept: application/json
+
+### 8. Health Check (Rate limiting disabled)
+GET {{baseUrl}}/api/products/health
+Accept: application/json
